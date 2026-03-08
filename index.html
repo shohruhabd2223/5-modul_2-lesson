@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - Shakllar bilan ishlash (Dars 2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; box-sizing: border-box; text-align: center; overflow-y: auto; overflow-x: hidden;}
+
+        /* Logo */
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 209, 209, 0.3);}
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: gap: 2px; }
+
+        /* Code Block Styling */
+        .code-container { background: #282c34; border-radius: 12px; padding: 1rem; padding-top: 3.5rem; width: 100%; text-align: left; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid #3e4451; }
+        .code-header { position: absolute; top: 0; left: 0; right: 0; padding: 10px 16px; background: #21252b; border-top-left-radius: 12px; border-top-right-radius: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 10; border-bottom: 1px solid #181a1f; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+
+        /* Interactive Code Elements */
+        .code-line-hover { cursor: help; border-bottom: 1px dashed rgba(255,255,255,0.2); position: relative; display: inline-block; width: 100%; }
+        .code-tooltip { display: none; position: absolute; bottom: 100%; left: 0; background: #00D1D1; color: #0F172A; padding: 8px 12px; border-radius: 8px; font-size: 12px; width: 250px; z-index: 50; font-family: 'Montserrat', sans-serif; font-weight: 600; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .code-line-hover:hover .code-tooltip { display: block; }
+
+        /* Pygame Window Mockup */
+        .pg-frame { background: #000; border-radius: 8px; border: 1px solid #444; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.4); margin: 0 auto; }
+        .pg-header { background: #e5e5e5; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; font-family: sans-serif;}
+        .pg-title { font-size: 12px; color: #333; display: flex; align-items: center; gap: 6px; font-weight: bold;}
+        .pg-controls { display: flex; gap: 6px; }
+        .pg-btn { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+        .pg-body { flex: 1; position: relative; background: #000; }
+
+        /* Coordinates Info Styling */
+        .coord-label { position: absolute; font-size: 10px; color: #ff3e3e; font-weight: bold; pointer-events: none; }
+        .coord-line { position: absolute; border: 1px dashed #ff3e3e; pointer-events: none; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.5s ease forwards; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Logo -->
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle"><div class="pdp-logo-icon"><span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span></div></div>
+        <div class="pdp-logo-text flex flex-col line-none"><span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span><span class="text-pdp-cyan font-bold text-sm tracking-tight leading-none">Junior</span></div>
+    </div>
+
+    <!-- Header Controls -->
+    <header class="h-[80px] w-full flex items-center justify-end px-4 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100 shadow-sm">
+        <div class="flex gap-3 md:gap-4 items-center">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all focus:outline-none">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center font-mono">1 / 15</span>
+            <button id="btn-next" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-md shadow-cyan-500/30 flex items-center justify-center transition-all active:scale-90 hover:bg-[#00b8b8] focus:outline-none">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide bg-white">
+                <div class="relative w-full max-w-4xl mx-auto text-center">
+                    <div class="inline-block mb-6 relative">
+                        <i class="fas fa-shapes text-8xl text-indigo-500"></i>
+                    </div>
+                    <div class="relative z-10 p-8 md:p-12 rounded-[2rem] border-t-8 border-indigo-500 bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)]">
+                        <span class="px-6 py-2 bg-pdp-dark text-white rounded-full text-sm font-bold uppercase tracking-widest mb-6 inline-block">Dars 2</span>
+                        <h1 class="text-6xl md:text-8xl font-black text-pdp-dark leading-tight mb-4 tracking-tighter">Shakllar bilan<br><span class="text-indigo-500">ishlash</span></h1>
+                        <div class="w-24 h-1.5 bg-indigo-500 mt-8 mb-6 mx-auto rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Why do we need shapes? & Ping Pong Example (Merged) -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-6xl w-full">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-10">Shakllarning ahamiyati</h2>
+                    <div class="flex flex-col md:flex-row gap-10 items-center">
+                        <div class="flex-1 bg-white p-8 rounded-3xl shadow-lg border border-gray-100 text-left">
+                            <p class="text-xl font-bold text-gray-700 leading-relaxed mb-6">
+                                Pygame-da har xil turdagi <b>shakllar chizish</b> o'yin yaratishning asosidir.
+                            </p>
+                            <div class="space-y-4 mb-6">
+                                <div class="flex items-center gap-4 bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+                                    <i class="fas fa-ghost text-indigo-500"></i>
+                                    <p class="text-sm text-indigo-900 font-semibold">Qahramonlar va dushmanlar yaratishda</p>
+                                </div>
+                                <div class="flex items-center gap-4 bg-green-50 p-3 rounded-xl border border-green-100">
+                                    <i class="fas fa-border-all text-green-500"></i>
+                                    <p class="text-sm text-green-900 font-semibold">Xaritalar va to'siqlarni qurishda</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-500 font-medium">Masalan, mashhur <b>Ping Pong</b> o'yinidagi barcha elementlar oddiy shakllardan iborat.</p>
+                        </div>
+
+                        <!-- Ping Pong Mockup -->
+                        <div class="w-full md:w-80 h-[400px] bg-slate-900 rounded-3xl p-4 shadow-2xl border-4 border-slate-800 shrink-0 relative">
+                            <div class="w-full h-full border-2 border-dashed border-slate-700 rounded-xl relative flex items-center justify-center">
+                                <div class="absolute top-4 left-0 right-0 flex justify-around text-4xl font-black text-slate-800 font-mono"><span>1</span><span>0</span></div>
+                                <!-- Paddle 1 -->
+                                <div class="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-20 bg-white rounded-full"></div>
+                                <!-- Paddle 2 -->
+                                <div class="absolute right-2 top-1/3 -translate-y-1/2 w-3 h-20 bg-slate-600 rounded-full"></div>
+                                <!-- Ball -->
+                                <div class="w-4 h-4 bg-indigo-400 rounded-full shadow-[0_0_15px_#818cf8] animate-pulse"></div>
+                            </div>
+                            <span class="absolute -bottom-6 left-0 right-0 text-center text-xs font-bold text-gray-400 uppercase tracking-widest">Ping Pong Misoli</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Missing Update Issue -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-3xl md:text-5xl font-black text-red-400 mb-10">Dasturda hech narsa chiqmadi?</h2>
+                <div class="flex flex-col md:flex-row gap-12 items-center">
+                    <div class="pg-frame w-[300px] h-[200px] border-red-500/50">
+                        <div class="pg-header"><div class="pg-title">pygame window</div><div class="pg-controls"><div class="pg-btn bg-red-500"></div></div></div>
+                        <div class="pg-body flex items-center justify-center">
+                            <span class="text-gray-600 text-xs font-mono">Bo'sh ekran...</span>
+                        </div>
+                    </div>
+                    <div class="max-w-md text-left space-y-6">
+                        <div class="bg-red-500/10 border-l-4 border-red-500 p-6 rounded-r-xl">
+                            <h3 class="text-2xl font-bold text-red-400 mb-2">Muammo:</h3>
+                            <p class="text-gray-300">Chunki bizda <b>yangilash komandasi</b> qolib ketgan!</p>
+                        </div>
+                        <div class="bg-green-500/10 border-l-4 border-green-500 p-6 rounded-r-xl">
+                            <p class="text-gray-300">Har qanday amaldan keyin o'zgarishlarni ekranda ko'rsatish uchun bu komandani berish shart:</p>
+                            <code class="text-green-400 font-black text-lg block mt-2 italic">pygame.display.update()</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Rectangle Logic -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-bold text-gray-400 mb-8">To'rtburchak: X va Y nuqtalari</h2>
+                <div class="flex flex-col md:flex-row items-center gap-12 max-w-5xl">
+                    <div class="pg-frame w-[400px] h-[300px]">
+                        <div class="pg-header"><div class="pg-title">pygame window</div></div>
+                        <div class="pg-body bg-black">
+                            <div class="coord-line w-[70px] h-0 top-[80px] left-0"></div>
+                            <div class="coord-label top-[60px] left-[20px]">x=70</div>
+                            <div class="coord-line w-0 h-[80px] top-0 left-[70px]"></div>
+                            <div class="coord-label top-[30px] left-[80px]">y=80</div>
+                            <div class="absolute top-[80px] left-[70px] w-[60px] h-[60px] bg-green-500 border border-green-400 shadow-[0_0_20px_rgba(34,197,94,0.3)]">
+                                <div class="absolute -top-1 -left-1 w-2 h-2 bg-red-500 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-4">
+                        <p class="text-2xl font-black text-pdp-dark">Burchakni aniqlash</p>
+                        <p class="text-lg text-gray-600 leading-relaxed">
+                            Pygame shaklni chizishda uning <b>yuqori chap burchak</b> koordinatasidan boshlaydi.
+                            <br><span class="text-blue-500 font-bold">x=70</span> - chapdan qancha masofada.
+                            <br><span class="text-red-500 font-bold">y=80</span> - tepadan qancha masofada.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Width & Height -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-bold text-gray-400 mb-8">Eni (Width) va Bo'yi (Height)</h2>
+                <div class="flex flex-col md:flex-row items-center gap-12 max-w-5xl">
+                    <div class="pg-frame w-[400px] h-[300px]">
+                        <div class="pg-header"><div class="pg-title">pygame window</div></div>
+                        <div class="pg-body bg-black">
+                            <div class="absolute top-[100px] left-[100px] w-[150px] h-[80px] bg-yellow-400 border border-yellow-300">
+                                <div class="absolute -bottom-6 left-0 w-full text-center text-yellow-400 text-[10px] font-bold">width=150</div>
+                                <div class="absolute top-0 -right-20 h-full flex items-center text-yellow-400 text-[10px] font-bold">height=80</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-4">
+                        <p class="text-lg text-gray-600 leading-relaxed">
+                            <code class="bg-indigo-100 px-2 rounded font-bold text-indigo-700">pygame.Rect(x, y, width, height)</code>
+                            <br><br>
+                            Siz bergan <b class="text-yellow-600">width</b> shaklning enini, <b class="text-orange-600">height</b> esa bo'yini belgilaydi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: MUSTAQIL ISH 1 -->
+            <div class="slide bg-pdp-dark text-white">
+                <div class="max-w-4xl w-full bg-slate-800 p-12 rounded-[2.5rem] shadow-2xl border-2 border-pdp-cyan relative">
+                    <span class="absolute -top-6 left-10 px-6 py-2 bg-pdp-cyan text-pdp-dark font-black rounded-lg">MUSTAQIL ISH 1</span>
+                    <h2 class="text-3xl font-bold mb-8">Quyidagi to'rtburchakni chizing:</h2>
+                    <div class="flex flex-col md:flex-row gap-8 items-center justify-between">
+                        <ul class="text-left space-y-4 text-xl flex-1">
+                            <li><i class="fas fa-arrow-right text-pdp-cyan mr-3"></i> X: <b class="text-white">400</b></li>
+                            <li><i class="fas fa-arrow-right text-pdp-cyan mr-3"></i> Y: <b class="text-white">50</b></li>
+                            <li><i class="fas fa-arrow-right text-pdp-cyan mr-3"></i> Eni (width): <b class="text-pdp-cyan">150</b></li>
+                            <li><i class="fas fa-arrow-right text-pdp-cyan mr-3"></i> Bo'yi (height): <b class="text-white">40</b></li>
+                        </ul>
+                        <div class="pg-frame w-[300px] h-[150px] border-slate-600 bg-slate-900 flex-1">
+                            <div class="pg-body bg-black">
+                                <div class="absolute top-[40px] left-[80px] w-[160px] h-[30px] bg-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.4)]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Circle (Interactive) -->
+            <div class="slide bg-white">
+                <h2 class="text-4xl font-black text-pdp-dark mb-10">Aylana chizish</h2>
+                <div class="flex flex-col md:flex-row gap-10 items-center max-w-6xl w-full">
+                    <div class="code-container flex-1">
+                        <div class="code-header">
+                            <div class="code-header-left">
+                                <div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div>
+                            </div>
+                        </div>
+                        <div class="p-4 font-mono text-sm leading-loose">
+                            <div class="code-line-hover text-indigo-400">
+                                pygame.draw.circle(
+                                <div class="code-tooltip">Aylana chizish funksiyasi.</div>
+                            </div><br>
+                            <div class="code-line-hover text-gray-300 ml-4">
+                                window, <span class="text-pink-400">"pink"</span>,
+                                <div class="code-tooltip">Birinchi parametr - oyna nomi, ikkinchisi - shakl rangi.</div>
+                            </div><br>
+                            <div class="code-line-hover text-yellow-400 ml-4">
+                                (100, 80),
+                                <div class="code-tooltip">Bu koordinata aylananing markazini belgilaydi. 100-x, 80-y o'qi.</div>
+                            </div><br>
+                            <div class="code-line-hover text-blue-400 ml-4">
+                                30
+                                <div class="code-tooltip">Bu aylananing radiusi. Masofa qancha katta bo'lsa, aylana shuncha katta bo'ladi.</div>
+                            </div><br>
+                            <span class="text-indigo-400">)</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 bg-slate-50 p-10 rounded-3xl border-2 border-dashed border-gray-200">
+                        <div class="w-32 h-32 rounded-full bg-pink-400 mx-auto shadow-xl relative border-4 border-white">
+                            <div class="absolute top-1/2 left-1/2 w-1.5 h-1.5 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+                            <div class="absolute top-1/2 left-1/2 w-1/2 h-0.5 bg-white -translate-y-1/2 origin-left"></div>
+                            <span class="absolute top-[40%] left-[60%] text-[10px] font-bold text-white">R = 30</span>
+                        </div>
+                        <p class="mt-8 text-gray-400 font-bold italic">Mishkani koddagi qismlar ustiga olib boring!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Line (Interactive) -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-4xl font-black text-pdp-dark mb-10">To'g'ri chiziq chizish</h2>
+                <div class="code-container max-w-4xl w-full">
+                    <div class="code-header">
+                        <div class="code-header-left"><div class="dot bg-red-500"></div><div class="dot bg-yellow-500"></div><div class="dot bg-green-500"></div></div>
+                    </div>
+                    <div class="p-4 font-mono text-sm leading-loose">
+                        <div class="code-line-hover text-indigo-400">
+                            pygame.draw.line(window, "red",
+                            <div class="code-tooltip">To'g'ri chiziq chizish: Oyna va chiziq rangini beramiz.</div>
+                        </div><br>
+                        <div class="code-line-hover text-blue-400 ml-8">
+                            (0, 0),
+                            <div class="code-tooltip">Chiziqning boshlang'ich x va y o'qlari. (Chap tepa burchak)</div>
+                        </div><br>
+                        <div class="code-line-hover text-yellow-400 ml-8">
+                            (500, 450),
+                            <div class="code-tooltip">Chiziqning tugash x va y o'qlari. (O'ng pastki burchak)</div>
+                        </div><br>
+                        <div class="code-line-hover text-green-400 ml-8">
+                            5)
+                            <div class="code-tooltip">Chiziqning qalinligi (pixelda). Raqam kattalashsa chiziq yo'g'onlashadi.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-10 pg-frame w-[400px] h-[150px] bg-black">
+                    <div class="pg-body overflow-hidden">
+                        <svg width="100%" height="100%"><line x1="0" y1="0" x2="100%" y2="100%" stroke="red" stroke-width="5" /></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Mustaqil Ish 2 -->
+            <div class="slide bg-white">
+                <div class="w-full max-w-4xl border-4 border-indigo-50 p-10 rounded-3xl relative bg-slate-50/30">
+                    <i class="fas fa-pencil-ruler absolute -top-6 left-1/2 -translate-x-1/2 text-4xl text-indigo-500 bg-white p-2 rounded-full shadow-md"></i>
+                    <h2 class="text-3xl font-black text-pdp-dark mb-10">Mustaqil vazifa 2:</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div class="space-y-6 text-left">
+                            <div class="flex items-start gap-4">
+                                <span class="bg-indigo-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">1</span>
+                                <p class="text-gray-600 font-medium">O'rtada <b>(x=250, y=225)</b> radius 70 bo'lgan yashil aylana chizing.</p>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <span class="bg-indigo-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">2</span>
+                                <p class="text-gray-600 font-medium">Oynani teng ikkiga bo'luvchi <b>(vertikal)</b> chiziq chizing. Qalinligi 10 bo'lsin.</p>
+                            </div>
+                        </div>
+                        <div class="pg-frame w-[250px] h-[200px] border-indigo-200">
+                            <div class="pg-body bg-black flex items-center justify-center">
+                                <div class="h-full w-[4px] bg-indigo-500/40 absolute left-1/2"></div>
+                                <div class="w-20 h-20 rounded-full border-2 border-pdp-cyan border-dashed animate-spin"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Polygon -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-4xl font-black text-pdp-dark mb-10">Ko'pburchak chizish</h2>
+                <div class="max-w-4xl mx-auto mb-8 bg-indigo-900/5 p-6 rounded-2xl border-l-4 border-indigo-500 text-left">
+                    <p class="text-lg text-gray-700 font-medium">
+                        Ko'pburchak (Polygon) - bu siz bergan nuqtalarni ketma-ket birlashtirib chiziladigan shakl.
+                    </p>
+                </div>
+                <div class="code-container max-w-4xl w-full mx-auto mb-8">
+                    <pre><code class="language-python"># Bir nechta nuqtalar (x,y) to'plami orqali chizish
+points = [(100,100), (200,50), (300,100), (250,200), (150,200)]
+pygame.draw.polygon(window, "yellow", points, 5)</code></pre>
+                </div>
+                <div class="pg-frame w-[350px] h-[180px] bg-black">
+                   <div class="pg-body flex items-center justify-center">
+                       <div style="clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);" class="w-28 h-28 bg-yellow-400 opacity-80 border-2 border-white"></div>
+                   </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Filling Shapes -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl mx-auto flex flex-col items-center">
+                    <div class="bg-indigo-600 p-12 rounded-[3.5rem] shadow-2xl mb-12 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fas fa-fill-drip text-9xl"></i></div>
+                        <h2 class="text-3xl font-black text-white mb-6">Shakl ichini bo'yash siri</h2>
+                        <p class="text-xl text-indigo-50 leading-relaxed font-medium">
+                            Agar shakl chizish komandalarida oxiridagi <b>width</b> (qalinlik) parametrini yozmasak, Pygame avtomatik ravishda <b>shakl ichini to'liq bo'yaydi.</b>
+                        </p>
+                    </div>
+                    <div class="flex gap-20">
+                        <div class="group flex flex-col items-center">
+                            <div class="w-28 h-28 border-4 border-indigo-500 rounded-2xl transition-all group-hover:scale-110"></div>
+                            <span class="mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest">width=4</span>
+                        </div>
+                        <div class="group flex flex-col items-center">
+                            <div class="w-28 h-28 bg-indigo-500 rounded-2xl shadow-lg transition-all group-hover:scale-110"></div>
+                            <span class="mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest">width berilmasa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Mustaqil Ish 3 -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-4xl font-black text-pdp-cyan mb-10">Mustaqil ish 3: Murakkab shakl</h2>
+                <div class="flex flex-col md:flex-row gap-12 items-center max-w-6xl">
+                    <div class="text-left space-y-6 flex-1">
+                        <p class="text-xl leading-relaxed text-gray-300">
+                            Quyidagi nuqtalarni birlashtirib <b>ichini bo'yalgan</b> shakl (olti burchak) yasang:
+                        </p>
+                        <div class="bg-slate-800 p-8 rounded-2xl border-2 border-pdp-cyan/30 font-mono text-indigo-300 text-sm leading-loose shadow-inner">
+                            points = [<br>
+                            &nbsp;&nbsp;(250, 225), (250, 325), (350, 400), <br>
+                            &nbsp;&nbsp;(450, 325), (450, 225), (350, 150)<br>
+                            ]<br>
+                            pygame.draw.polygon(window, "cyan", points)
+                        </div>
+                    </div>
+                    <div class="pg-frame w-[300px] h-[300px] border-slate-700">
+                        <div class="pg-body bg-black flex items-center justify-center">
+                             <div style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);" class="w-48 h-48 bg-pdp-cyan opacity-80 animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: Homework -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-6xl w-full">
+                    <h2 class="text-5xl font-black text-pdp-dark mb-10 uppercase tracking-tighter">Homework 🏠</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <!-- Homework Task 1 -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 text-left">
+                            <h3 class="text-xl font-bold text-indigo-600 mb-6 flex items-center gap-2">
+                                <span class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center">1</span>
+                                Shakllar va Chiziqlar
+                            </h3>
+                            <div class="flex flex-col gap-6">
+                                <div class="pg-frame w-full h-[200px] border-slate-200">
+                                    <div class="pg-body bg-black relative">
+                                        <div class="absolute top-[10px] left-[150px] w-[40px] h-[40px] bg-red-500 border border-red-400"></div>
+                                        <div class="absolute top-0 right-0 text-[8px] text-gray-500 p-1">x=250, y=10, w=70, h=70</div>
+                                    </div>
+                                </div>
+                                <div class="pg-frame w-full h-[200px] border-slate-200">
+                                    <div class="pg-body bg-black">
+                                        <svg width="100%" height="100%"><line x1="0" y1="100%" x2="100%" y2="0" stroke="red" stroke-width="3" /></svg>
+                                        <span class="absolute bottom-2 left-2 text-[10px] text-red-400 font-bold">(0, 500)</span>
+                                        <span class="absolute top-2 right-2 text-[10px] text-red-400 font-bold">(550, 0)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Homework Task 2 -->
+                        <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 text-left flex flex-col">
+                            <h3 class="text-xl font-bold text-indigo-600 mb-6 flex items-center gap-2">
+                                <span class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center">2</span>
+                                Odamcha (Stickman)
+                            </h3>
+                            <div class="flex-1 flex flex-col items-center justify-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 p-6">
+                                <!-- Stickman SVG Representation -->
+                                <svg width="150" height="300" viewBox="0 0 150 300">
+                                    <!-- Head -->
+                                    <circle cx="75" cy="50" r="30" fill="#d4e157" />
+                                    <!-- Eyes -->
+                                    <rect x="63" y="40" width="5" height="5" fill="black" />
+                                    <rect x="82" y="40" width="5" height="5" fill="black" />
+                                    <!-- Mouth -->
+                                    <rect x="65" y="65" width="20" height="5" fill="red" />
+                                    <!-- Body -->
+                                    <line x1="75" y1="80" x2="75" y2="200" stroke="blue" stroke-width="4" />
+                                    <!-- Arms -->
+                                    <line x1="75" y1="100" x2="30" y2="150" stroke="#fbc02d" stroke-width="3" />
+                                    <line x1="75" y1="100" x2="120" y2="150" stroke="#fbc02d" stroke-width="3" />
+                                    <!-- Legs -->
+                                    <line x1="75" y1="200" x2="30" y2="280" stroke="black" stroke-width="3" />
+                                    <line x1="75" y1="200" x2="120" y2="280" stroke="black" stroke-width="3" />
+                                </svg>
+                                <p class="mt-6 text-sm text-gray-500 font-medium text-center">
+                                    Barcha o'rganilgan shakllardan foydalanib ushbu odamchani chizib ko'ring!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: Extra Homework -->
+            <div class="slide bg-white">
+                <div class="w-full max-w-4xl bg-gradient-to-br from-indigo-500 to-purple-600 p-1 rounded-3xl">
+                    <div class="bg-white p-10 rounded-[calc(1.5rem-4px)] text-left">
+                        <h2 class="text-3xl font-black text-pdp-dark mb-6">Ijodiy topshiriq (Qo'shimcha vazifa) 🎨</h2>
+                        <p class="text-gray-600 mb-6">Ushbu darsda o'rgangan shakllaringizdan foydalanib o'yin qahramonini (masalan: robot yoki uy) chizishga harakat qiling.</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100"><i class="fas fa-square mr-2 text-indigo-400"></i> Badan uchun Rect</div>
+                            <div class="p-4 bg-purple-50 rounded-xl border border-purple-100"><i class="fas fa-circle mr-2 text-purple-400"></i> Ko'zlar uchun Circle</div>
+                            <div class="p-4 bg-pink-50 rounded-xl border border-pink-100"><i class="fas fa-minus mr-2 text-pink-400"></i> Qo'llar uchun Line</div>
+                            <div class="p-4 bg-yellow-50 rounded-xl border border-yellow-100"><i class="fas fa-caret-up mr-2 text-yellow-400"></i> Shlyapa uchun Polygon</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: Ending -->
+            <div class="slide bg-pdp-dark text-white">
+                <div class="w-32 h-32 border-4 border-pdp-cyan rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(0,209,209,0.3)] mx-auto relative overflow-hidden bg-black/20">
+                    <i class="fas fa-check text-5xl text-pdp-cyan relative z-10"></i>
+                </div>
+                <h1 class="text-5xl md:text-6xl font-black mb-4 uppercase tracking-wider">Mavzu shulardan <br>iborat edi</h1>
+                <p class="text-3xl text-gray-400 mt-8 font-light italic">Savollar bormi?</p>
+                <button id="btn-restart" class="mt-12 bg-pdp-cyan text-white px-10 py-4 rounded-full font-bold uppercase tracking-widest hover:bg-[#00b8b8] transition-colors duration-300 shadow-xl flex items-center gap-3 mx-auto">
+                    <i class="fas fa-redo"></i> Boshiga qaytish
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (() => {
+            hljs.highlightAll();
+
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const total = document.querySelectorAll('.slide').length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${currentSlide + 1} / ${total}`;
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+            document.getElementById('btn-restart').addEventListener('click', () => { currentSlide = 0; update(); });
+
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            // Touch Swipe Logic
+            let touchStartX = 0;
+            const touchArea = document.getElementById('touchArea');
+            touchArea.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX, {passive: true});
+            touchArea.addEventListener('touchend', e => {
+                let touchEndX = e.changedTouches[0].screenX;
+                if (touchStartX - touchEndX > 50) nextSlide();
+                if (touchEndX - touchStartX > 50) prevSlide();
+            }, {passive: true});
+
+            update();
+        })();
+    </script>
+</body>
+</html>
